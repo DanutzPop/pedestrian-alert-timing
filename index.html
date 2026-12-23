@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Test alertă pietoni</title>
-<meta name="claude:search" content="Test pe telefon pentru un sistem de alertă la pietoni. Pornește camera, detectează persoanele cu YOLOv5n, YOLOv8n, YOLO11n sau YOLO26n și măsoară cadrele pe secundă, întârzierea de la cameră la alertă și detecțiile ratate. Pagină albastră și albă, cu imaginea camerei și un tabel cu rezultate.">
+<title>Pedestrian alert test</title>
+<meta name="description" content="Measures frames per second, camera-to-alert latency and missed detections of four small YOLO detectors in a phone browser.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#ffffff;--ink:#0d2136;--blue:#0b5cad;--soft:#dcebfa;--red:#c2261b}
@@ -33,39 +33,39 @@ label{display:block;font-weight:700}input,select{font:inherit;width:100%;max-wid
 #bar{height:14px;background:var(--soft);border-radius:7px;overflow:hidden;margin:12px 0 6px}#bar i{display:block;height:100%;width:0;background:var(--blue)}
 #msg{min-height:3em;margin:0}#msg.err{color:var(--red);font-weight:700}
 </style>
-<header><div class="in"><h1>Test alertă pietoni</h1><p>Măsoară cât de repede ajunge alerta de la cameră la șofer. Imaginile nu părăsesc telefonul.</p></div><div class="zebra"></div></header>
+<header><div class="in"><h1>Pedestrian alert test</h1><p>Measures how quickly an alert gets from the camera to the driver. The images never leave the phone.</p></div><div class="zebra"></div></header>
 <main>
-<div id="stage"><video id="v" playsinline muted autoplay></video><canvas id="o"></canvas><div id="idle">Pune telefonul orizontal, pe un suport,<br>cu camera din spate spre oameni care merg.</div></div>
+<div id="stage"><video id="v" playsinline muted autoplay></video><canvas id="o"></canvas><div id="idle">Hold the phone sideways, on a stand,<br>with the rear camera facing people who walk.</div></div>
 <div id="controls">
-<p style="margin:0 0 12px"><label for="phone">Modelul telefonului</label><input id="phone" autocomplete="off" placeholder="de exemplu Samsung Galaxy A54"></p>
-<p style="margin:0 0 12px"><label for="light">Condiții</label><select id="light"><option value="">Alege…</option><option value="dimineata">Dimineața, soare jos</option><option value="amiaza">Amiaza, lumină bună</option><option value="apus">Apus, soare jos</option><option value="noapte">Noaptea, iluminat stradal</option><option value="film">Film pe monitor</option></select></p>
-<p style="margin:0 0 12px"><label for="det">Detector</label><select id="det"><option value="yolov5n">YOLOv5n (cel din articol)</option><option value="yolo26n">YOLO26n</option><option value="yolo11n">YOLO11n</option><option value="yolov8n">YOLOv8n</option><option value="all">Compară toate patru (doar verificare)</option></select></p>
-<div class="row"><button id="full">Test complet (20–40 min)</button><button id="quick" class="alt">Verificare (1 min)</button></div>
+<p style="margin:0 0 12px"><label for="phone">Phone model</label><input id="phone" autocomplete="off" placeholder="for example Samsung Galaxy A54"></p>
+<p style="margin:0 0 12px"><label for="light">Conditions</label><select id="light"><option value="">Choose…</option><option value="morning">Morning, low sun</option><option value="midday">Midday, good light</option><option value="sunset">Sunset, low sun</option><option value="night">Night, street lighting</option><option value="video">Video on a monitor</option></select></p>
+<p style="margin:0 0 12px"><label for="det">Detector</label><select id="det"><option value="yolov5n">YOLOv5n</option><option value="yolo26n">YOLO26n</option><option value="yolo11n">YOLO11n</option><option value="yolov8n">YOLOv8n</option><option value="all">All four, one after another</option></select></p>
+<div class="row"><button id="full">Full test</button><button id="quick" class="alt">Quick check</button></div>
 </div>
-<button id="stop" class="alt" hidden>Oprește testul</button>
+<button id="stop" class="alt" hidden>Stop the test</button>
 <div id="bar"><i></i></div>
-<p id="msg" role="status">Începe cu verificarea de 1 minut.</p>
+<p id="msg" role="status">Quick check: 1 minute for one detector, 5 for all. Full test: 20–40 minutes for one detector, 1–2 hours for all.</p>
 
 <style>
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:10px 10px 10px 0;border-bottom:2px solid var(--soft);vertical-align:top}td.big{font-size:22px;font-weight:700}@media(max-width:600px){th{font-size:13px;line-height:1.25}td{font-size:15px;padding-right:6px}th{padding-right:6px}td.big{font-size:18px}}
 ol{padding-left:1.3em;margin:0}li{margin:0 0 8px}small{display:block;margin:28px 0 40px}
 #raw{width:100%;height:120px;font:13px monospace}
 </style>
-<section id="res" hidden><h2>Rezultate</h2><div class="scroll"><table><thead><tr><th>Detector</th><th>Cadre/s</th><th>Întârziere (ms)</th><th>95% sub (ms)</th><th>Ratate (%)</th></tr></thead><tbody id="tb"></tbody></table></div>
-<p id="note" hidden></p><p id="saved"></p><div class="row"><button id="copy" class="alt">Copiază rezultatele</button></div><textarea id="raw" hidden readonly aria-label="Rezultatele testului"></textarea></section>
+<section id="res" hidden><h2>Results</h2><div class="scroll"><table><thead><tr><th>Detector</th><th>Frames/s</th><th>Latency (ms)</th><th>95% below (ms)</th><th>People/ frame</th><th>Missed (%)</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p id="note" hidden></p><p id="saved"></p><div class="row"><button id="copy" class="alt">Copy results</button></div><textarea id="raw" hidden readonly aria-label="Test results"></textarea></section>
 
-<h2>Cum faci testul</h2>
+<h2>How to run the test</h2>
 <ol>
-<li>Pe Android folosește Chrome, pe iPhone folosește Safari. Setează ecranul să nu se stingă timp de cel puțin 30 de minute.</li>
-<li>Scoate telefonul de la încărcat, dar pornește cu bateria peste 60%.</li>
-<li>Îndreaptă camera spre o stradă cu pietoni, de la geam sau din mașina parcată. Merge și un film cu pietoni pe un monitor.</li>
-<li>Pornește testul complet și lasă pagina deschisă. Primele 10 minute doar încălzesc telefonul.</li>
-<li>Repetă pe al doilea telefon, apoi la apus și noaptea, din același loc.</li>
+<li>Use Chrome on Android and Safari on iPhone. Set the screen to stay on for the whole test.</li>
+<li>Unplug the phone, but start with the battery above 60% (nearly full for all four detectors).</li>
+<li>To compare detectors, point the camera at a short pedestrian video that plays in a loop on a monitor, so that every detector sees the same people. For a single detector you can also use a street with pedestrians, from a window or a parked car.</li>
+<li>Start the full test and keep the page open. The first 10 minutes only warm up the phone.</li>
+<li>When it ends, press Copy results and save the text before you close the page. Nothing is saved automatically.</li>
 </ol>
-<p><strong>Nu folosi testul în timp ce conduci.</strong></p>
-<small>Detectoare: YOLOv5n, YOLOv8n, YOLO11n și YOLO26n (Ultralytics, licență AGPL-3.0), rulate cu ONNX Runtime Web. „Ratate” înseamnă cadre fără detecție în interiorul unei urmăriri; „–” înseamnă că au fost prea puțini oameni în cadru.</small>
+<p><strong>Do not use this test while driving.</strong></p>
+<small>Detectors: YOLOv5n, YOLOv8n, YOLO11n and YOLO26n (Ultralytics, AGPL-3.0 licence), run with ONNX Runtime Web. “People/frame” is the average number of people detected in a frame. “Missed” is the share of frames without a detection inside a track; “–” means that too few people were in view.</small>
 </main>
-<script>window.addEventListener("error", e => { const m = document.getElementById("msg"); if (m && e.message) { m.textContent = "Eroare: " + e.message; m.className = "err"; } });</script>
+<script>window.addEventListener("error", e => { const m = document.getElementById("msg"); if (m && e.message) { m.textContent = "Error: " + e.message; m.className = "err"; } });</script>
 <script src="./ort.webgpu.min.js"></script>
 <script src="./core.js?v=2"></script>
 <script>
@@ -75,7 +75,7 @@ const TH = 1.1228612916700949, MODELS = { yolov5n: 'YOLOv5n', yolo26n: 'YOLO26n'
 let trees, running = false, cancel = false, hidden = false, audio, stream, last = null, lock;
 const say = (t, err) => { $('msg').textContent = t; $('msg').className = err ? 'err' : ''; };
 const bar = p => { $('bar').firstElementChild.style.width = Math.min(100, 100 * p) + '%'; };
-const ro = (x, d = 0) => x == null ? '–' : x.toFixed(d).replace('.', ',');
+const ro = (x, d = 0) => x == null ? '–' : x.toFixed(d);
 
 navigator.userAgentData?.getHighEntropyValues?.(['model', 'platformVersion']).then(u => { if (u.model && !$('phone').value) $('phone').value = u.model; }).catch(() => {});
 document.addEventListener('visibilitychange', () => { if (document.hidden && running) hidden = true; });
@@ -104,18 +104,18 @@ const PHOTO = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAAAAAAD/2wBDAAkGBwgHBg
 const tensor = (d, size) => { const n = size * size, f = new Float32Array(3 * n); for (let i = 0, j = 0; i < n; i++, j += 4) { f[i] = d[j] / 255; f[i + n] = d[j + 1] / 255; f[i + 2 * n] = d[j + 2] / 255; } return f; };
 let photo;
 async function selfTest(s, size) {
-  if (!photo) { photo = new Image(); photo.src = PHOTO; await new Promise((ok, no) => { photo.onload = ok; photo.onerror = () => no(new Error('poza de probă')); }); }
+  if (!photo) { photo = new Image(); photo.src = PHOTO; await new Promise((ok, no) => { photo.onload = ok; photo.onerror = () => no(new Error('self-test photo')); }); }
   const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'), k = size / Math.max(photo.width, photo.height), dx = (size - photo.width * k) / 2, dy = (size - photo.height * k) / 2;
   x.fillStyle = 'rgb(114,114,114)'; x.fillRect(0, 0, size, size); x.drawImage(photo, dx, dy, photo.width * k, photo.height * k);
   const out = (await s.run({ images: new ort.Tensor('float32', tensor(x.getImageData(0, 0, size, size).data, size), [1, 3, size, size]) }))[s.outputNames[0]];
   const found = Core.persons(out.data, k, dx, dy, 0.4, 0.5, out.dims).length; out.dispose?.();
-  if (found < 2) throw new Error('autotest: ' + found + ' persoane'); return found;
+  if (found < 2) throw new Error('self-test: ' + found + ' people'); return found;
 }
 const V5 = m => m === 'yolov5n', fileOf = (m, size) => V5(m) ? './yolov5n-' + size + '.onnx' : './' + m + '.onnx';
 const opts = (m, size, ep) => ({ executionProviders: [ep], ...(V5(m) ? {} : { freeDimensionOverrides: { batch: 1, height: size, width: size } }) });
 async function model(name, size) {
   const base = new URL('./', location.href).href, buf = await get(fileOf(name, size));
-  let why = navigator.gpu ? '' : 'navigator.gpu lipsește';
+  let why = navigator.gpu ? '' : 'navigator.gpu missing';
   if (newRuntime) {
     try {
       if (!ort.env.wasm.wasmBinary) {          // the runtime is stored in two parts to fit upload limits
@@ -124,7 +124,7 @@ async function model(name, size) {
       }
       if (navigator.gpu) {
         try {
-          const a = await navigator.gpu.requestAdapter(); if (!a) throw new Error('fără adaptor GPU');
+          const a = await navigator.gpu.requestAdapter(); if (!a) throw new Error('no GPU adapter');
           const s = await ort.InferenceSession.create(buf.slice(), opts(name, size, 'webgpu')); const test = await selfTest(s, size);
           return { s, test, ep: 'webgpu', gpu: [a.info?.vendor, a.info?.architecture].filter(Boolean).join(' ') };
         } catch (e) { why = String(e.message || e).slice(0, 160); }
@@ -145,15 +145,15 @@ const nextFrame = () => new Promise((ok, no) => {
 
 async function measure(name, size, plan, share, base) {
   const label = MODELS[name] + ', ' + size + ' px';
-  say('Se încarcă detectorul ' + label + '…');
+  say('Loading detector ' + label + '…');
   const M = await model(name, size), c = document.createElement('canvas'); c.width = c.height = size;
   const x = c.getContext('2d', { willReadFrequently: true }), W = v.videoWidth, H = v.videoHeight, k = size / Math.max(W, H), dx = (size - W * k) / 2, dy = (size - H * k) / 2, n = size * size;
-  const T = new Core.Tracker(trees); let G = T, on = new Map(), lat = [], total = [], infer = [], aud = [], src = {}, alerts = 0, lastBeep = -9, frames = 0, seen = 0, best = 0, light = [];
+  const T = new Core.Tracker(trees); let G = T, on = new Map(), lat = [], total = [], infer = [], aud = [], src = {}, alerts = 0, lastBeep = -9, frames = 0, seen = 0, people = 0, most = 0, best = 0, light = [];
   const t0 = performance.now(); let m0 = null;
   for (;;) {
     if (cancel) break;
     const now = performance.now(), warm = (now - t0) / 1000 < plan.warm;
-    if (!warm && m0 === null) { m0 = now; lat = []; total = []; infer = []; aud = []; frames = 0; seen = 0; alerts = 0; G = new Core.Tracker(trees); on.clear(); }
+    if (!warm && m0 === null) { m0 = now; lat = []; total = []; infer = []; aud = []; frames = 0; seen = 0; people = 0; most = 0; alerts = 0; G = new Core.Tracker(trees); on.clear(); }
     const sec = m0 === null ? 0 : (now - m0) / 1000;
     if (m0 !== null && ((frames >= plan.frames && sec >= plan.min) || sec >= plan.max)) break;
     const [cap, kind] = await nextFrame(); if (v.videoWidth !== W || v.videoHeight !== H) throw new Error('portrait'); src[kind] = (src[kind] || 0) + 1;
@@ -169,13 +169,13 @@ async function measure(name, size, plan, share, base) {
     }
     const done = performance.now(), q = 1000 * ((audio.outputLatency || 0) + (audio.baseLatency || 0));
     if (fire && done / 1000 - lastBeep > 2) { beep(); lastBeep = done / 1000; alerts++; }
-    lat.push(done - cap); total.push(done - cap + q); infer.push(b - a); aud.push(q); frames++; if (boxes.length) seen++;
+    lat.push(done - cap); total.push(done - cap + q); infer.push(b - a); aud.push(q); frames++; if (boxes.length) seen++; people += boxes.length; most = Math.max(most, boxes.length);
     g.clearRect(0, 0, W, H); g.lineWidth = 4; for (const r of live) if (r.last === G.frame) { g.strokeStyle = r.s >= TH ? '#ff3b2f' : '#ffffff'; g.strokeRect(r.box[0], r.box[1], r.box[2] - r.box[0], r.box[3] - r.box[1]); }
     if (frames % 5 === 0) {
       best = Math.max(best, Core.bestScore(y, out.dims));
       let sum = 0, sq = 0, m = 0; for (let i = Math.ceil(dy) * size; i < (size - Math.ceil(dy)) * size; i += 97) { const z = f[i + n] * 255; sum += z; sq += z * z; m++; } light.push([sum / m, Math.sqrt(Math.max(0, sq / m - (sum / m) ** 2))]);
       const e = (performance.now() - t0) / 1000, p = m0 === null ? 0.6 * e / plan.warm : 0.6 + 0.4 * Math.min(1, frames / plan.frames); bar(base + share * p);
-      say(m0 === null ? `${label}: încălzire, încă ${Math.max(0, Math.ceil(plan.warm - e))} s. Persoane în cadru: ${boxes.length}.` : `${label}: măsor, ${frames} din ${plan.frames} de cadre. Persoane în cadru: ${boxes.length}.`);
+      say(m0 === null ? `${label}: warming up, ${Math.max(0, Math.ceil(plan.warm - e))} s left. People in view: ${boxes.length}.` : `${label}: measuring, ${frames} of ${plan.frames} frames. People in view: ${boxes.length}.`);
     }
     out.dispose?.();
   }
@@ -183,49 +183,50 @@ async function measure(name, size, plan, share, base) {
   await M.s.release?.();
   return { detector: label, model: name, nmsFree: name === 'yolo26n', size, backend: M.ep, gpu: M.gpu || null, threads: M.threads || null, webgpuError: M.why || null, frames, seconds: r1(secs), fps: secs ? r1(frames / secs) : null,
     totalMedianMs: r1(Q(total, .5)), totalP95Ms: r1(Q(total, .95)), decisionMedianMs: r1(Q(lat, .5)), decisionP95Ms: r1(Q(lat, .95)), inferMedianMs: r1(Q(infer, .5)), audioMedianMs: r1(Q(aud, .5)),
-    timestamp: src, audioLatencyReported: !!audio.outputLatency, framesWithPeople: seen, selfTestPeople: M.test, bestScore: Math.round(best * 100) / 100, brightness: r1(Q(light.map(z => z[0]), .5)), contrast: r1(Q(light.map(z => z[1]), .5)), ...G.gaps(), alerts, warmupSeconds: plan.warm, complete: !cancel && frames >= plan.frames, latencyMs: total.slice(0, 2000).map(Math.round) };
+    timestamp: src, audioLatencyReported: !!audio.outputLatency, framesWithPeople: seen, peoplePerFrame: frames ? Math.round(100 * people / frames) / 100 : null, maxPeople: most, selfTestPeople: M.test, bestScore: Math.round(best * 100) / 100, brightness: r1(Q(light.map(z => z[0]), .5)), contrast: r1(Q(light.map(z => z[1]), .5)), ...G.gaps(), alerts, warmupSeconds: plan.warm, complete: !cancel && frames >= plan.frames, latencyMs: total.slice(0, 2000).map(Math.round) };
 }
 function diagnose(rs) {
   const q = rs.reduce((a, b) => b.bestScore > a.bestScore ? b : a);
-  const why = q.contrast < 6 ? 'Camera dă o imagine goală sau neagră pe acest telefon.' : q.brightness < 35 ? 'Imaginea este prea întunecată.' : q.bestScore >= 0.15 ? 'Detectorul bănuiește o persoană, dar nu e destul de sigur: apropie camera, ca omul să ocupe cel puțin un sfert din înălțime.' : 'Nu apare niciun om destul de mare sau de clar în imagine.';
-  return `Detectorul funcționează (${q.selfTestPeople} persoane găsite în poza de probă), dar camera nu a văzut pe nimeni. ${why}`;
+  const why = q.contrast < 6 ? 'The camera gives an empty or black image on this phone.' : q.brightness < 35 ? 'The image is too dark.' : q.bestScore >= 0.15 ? 'The detector suspects a person but is not sure enough: move closer, so that the person fills at least a quarter of the height.' : 'No person in the image is large or clear enough.';
+  return `The detector works (${q.selfTestPeople} people found in the test photo), but saw nobody through the camera. ${why}`;
 }
 function show(R) {
   const part = R.results.some(r => !r.timestamp.captureTime || !r.audioLatencyReported);
-  $('note').hidden = !part; $('note').textContent = 'Acest browser nu raportează toată întârzierea camerei sau a sunetului, deci valoarea reală este mai mare decât cea afișată.';
-  $('res').hidden = false; $('tb').replaceChildren(...R.results.map(r => { const t = document.createElement('tr'); [r.detector, ro(r.fps, 1), ro(r.totalMedianMs), ro(r.totalP95Ms), r.missedPct == null ? '–' : ro(r.missedPct, 1)].forEach((s, i) => { const d = document.createElement('td'); d.textContent = s; if (i) d.className = 'big'; t.append(d); }); return t; }));
+  $('note').hidden = !part; $('note').textContent = 'This browser does not report the full camera or sound delay, so the true latency is higher than the value shown.';
+  $('res').hidden = false; $('tb').replaceChildren(...R.results.map(r => { const t = document.createElement('tr'); [r.detector, ro(r.fps, 1), ro(r.totalMedianMs), ro(r.totalP95Ms), ro(r.peoplePerFrame, 1), r.missedPct == null ? '–' : ro(r.missedPct, 1)].forEach((s, i) => { const d = document.createElement('td'); d.textContent = s; if (i) d.className = 'big'; t.append(d); }); return t; }));
 }
-async function save(R) { $('saved').textContent = 'Apasă „Copiază rezultatele” și trimite textul copiat, de exemplu pe WhatsApp sau e-mail.'; }
+async function save(R) { $('saved').textContent = 'Press “Copy results” and save the copied text before you close the page.'; }
 async function run(full) {
   if (running) return; const phone = $('phone').value.trim();
-  if (!phone) { say('Scrie mai întâi modelul telefonului.', true); $('phone').focus(); return; }
-  const light = $('light').value; if (!light) { say('Alege condițiile de lumină.', true); $('light').focus(); return; }
-  const det = $('det').value; if (full && det === 'all') { say('Pentru testul complet alege un singur detector.', true); $('det').focus(); return; }
-  running = true; cancel = false; hidden = false; openAudio(); $('controls').hidden = true; $('stop').hidden = false; $('res').hidden = true; bar(0);
+  if (!phone) { say('Enter the phone model first.', true); $('phone').focus(); return; }
+  const light = $('light').value; if (!light) { say('Choose the conditions.', true); $('light').focus(); return; }
+  const det = $('det').value;
+  let runId = null; running = true; cancel = false; hidden = false; openAudio(); $('controls').hidden = true; $('stop').hidden = false; $('res').hidden = true; bar(0);
   try {
-    say('Pornesc camera. Dacă apare o întrebare, alege Permite.'); await openCamera();
+    say('Starting the camera. If you are asked, choose Allow.'); await openCamera();
     if (v.videoHeight > v.videoWidth) throw new Error('portrait');
     try { lock = await navigator.wakeLock?.request('screen'); } catch {}
     trees = trees || await (await fetch('./trees.json')).json();
     const plan = full ? { 320: { warm: 600, frames: 1000, min: 60, max: 900 }, 640: { warm: 60, frames: 1000, min: 60, max: 900 } } : { 320: { warm: 5, frames: 60, min: 10, max: 25 }, 640: { warm: 5, frames: 60, min: 10, max: 25 } };
-    const R = { id: Date.now().toString(36), version: 1, kind: full ? 'complet' : 'verificare', phone, light, started: new Date().toISOString(), userAgent: navigator.userAgent, cores: navigator.hardwareConcurrency || null, video: [v.videoWidth, v.videoHeight, stream.getVideoTracks()[0].getSettings().frameRate || null], results: [] };
+    const R = { id: Date.now().toString(36), version: 1, kind: full ? 'full' : 'quick', phone, light, started: new Date().toISOString(), userAgent: navigator.userAgent, cores: navigator.hardwareConcurrency || null, video: [v.videoWidth, v.videoHeight, stream.getVideoTracks()[0].getSettings().frameRate || null], results: [] }; runId = R.id;
     const jobs = (det === 'all' ? Object.keys(MODELS) : [det]).flatMap(m => [320, 640].map(z => [m, z]));
     for (const [i, [m, z]] of jobs.entries()) {
       if (cancel) break;
-      R.results.push(await measure(m, z, plan[z], full ? (i ? .3 : .7) : 1 / jobs.length, full ? (i ? .7 : 0) : i / jobs.length)); show(R);
+      R.results.push(await measure(m, z, full ? { ...plan[z], warm: i ? 60 : 600 } : plan[z], 1 / jobs.length, i / jobs.length)); last = R; show(R);
     }
     R.interrupted = hidden; R.stopped = cancel; last = R; bar(1);
-    say(cancel ? 'Test oprit.' : hidden ? 'Test terminat, dar pagina a fost ascunsă pe parcurs. Repetă testul cu pagina deschisă.' : full ? 'Test complet terminat.' : R.results.some(r => r.framesWithPeople) ? 'Verificarea a reușit. Poți porni testul complet.' : diagnose(R.results), !cancel && hidden);
+    say(cancel ? 'Test stopped.' : hidden ? 'Test finished, but the page was hidden during it. Repeat the test with the page open.' : full ? 'Full test finished.' : R.results.some(r => r.framesWithPeople) ? 'The quick check worked. You can start the full test.' : diagnose(R.results), !cancel && hidden);
     await save(R);
   } catch (e) {
-    const n = e.name; say(n === 'NotAllowedError' || e.message === 'camera' ? 'Camera nu este permisă aici. Deschide pagina direct în Safari sau Chrome, nu din altă aplicație, și alege Permite.' : n === 'NotFoundError' ? 'Nu am găsit nicio cameră.' : e.message === 'portrait' ? 'Întoarce dispozitivul pe orizontală (dezactivează blocarea rotirii) și apasă din nou.' : e.message === 'frame' ? 'Camera s-a oprit. Ține pagina deschisă și pornește din nou.' : 'Testul s-a oprit: ' + String(e.message || e).slice(0, 200), true);
+    if (last && last.id === runId && last.results.length) { last.error = String(e.message || e).slice(0, 200); await save(last); }
+    const n = e.name; say(n === 'NotAllowedError' || e.message === 'camera' ? 'The camera is not allowed here. Open the page directly in Safari or Chrome, not inside another app, and choose Allow.' : n === 'NotFoundError' ? 'No camera was found.' : e.message === 'portrait' ? 'Turn the device sideways (switch off the rotation lock) and press the button again.' : e.message === 'frame' ? 'The camera stopped. Keep the page open and start again.' : 'The test stopped: ' + String(e.message || e).slice(0, 200), true);
   } finally {
     stream?.getTracks().forEach(t => t.stop()); stream = null; g.clearRect(0, 0, o.width, o.height); lock?.release?.().catch(() => {}); running = false; $('controls').hidden = false; $('stop').hidden = true;
   }
 }
 $('full').onclick = () => run(true); $('quick').onclick = () => run(false);
-$('stop').onclick = () => { cancel = true; say('Opresc testul…'); };
-$('copy').onclick = async () => { const s = JSON.stringify(last); try { await navigator.clipboard.writeText(s); $('saved').textContent = 'Copiat. Lipește textul într-un mesaj și trimite-l.'; } catch { $('raw').hidden = false; $('raw').value = s; $('raw').select(); $('saved').textContent = 'Selectează textul de mai jos și copiază-l.'; } };
+$('stop').onclick = () => { cancel = true; say('Stopping the test…'); };
+$('copy').onclick = async () => { const s = JSON.stringify(last); try { await navigator.clipboard.writeText(s); $('saved').textContent = 'Copied. Paste the text into a message and send it.'; } catch { $('raw').hidden = false; $('raw').value = s; $('raw').select(); $('saved').textContent = 'Select the text below and copy it.'; } };
 }
 </script>
 </body>
