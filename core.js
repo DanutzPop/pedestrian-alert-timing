@@ -33,15 +33,23 @@
     const i = w * h; return i / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - i);
   }
 
-  // YOLOv5 output rows (cx, cy, w, h, objectness, class scores); keeps the class "person"
-  function persons(out, scale, dx, dy, conf = 0.4, thr = 0.5) {
+  // Calls f(cx, cy, w, h, score of class "person") for each candidate. Layouts: YOLOv5 rows [1, N, 85] with
+  // objectness; YOLOv8/YOLO11 columns [1, 84, N]; YOLO26 end-to-end rows [1, N, 6] (corners, score, class).
+  function each(o, dims, f) {
+    const a = dims ? dims[1] : 0, b = dims ? dims[2] : 85;
+    if (b === 6) { for (let i = 0; i < o.length; i += 6) if (Math.round(o[i + 5]) === 0) f((o[i] + o[i + 2]) / 2, (o[i + 1] + o[i + 3]) / 2, o[i + 2] - o[i], o[i + 3] - o[i + 1], o[i + 4]); }
+    else if (a === 84) { for (let i = 0; i < b; i++) f(o[i], o[b + i], o[2 * b + i], o[3 * b + i], o[4 * b + i]); }
+    else for (let i = 0; i < o.length; i += 85) f(o[i], o[i + 1], o[i + 2], o[i + 3], o[i + 4] * o[i + 5]);
+  }
+  function bestScore(o, dims) { let m = 0; each(o, dims, (x, y, w, h, s) => { if (s > m) m = s; }); return m; }
+  function persons(out, scale, dx, dy, conf = 0.4, thr = 0.5, dims = null) {
     const c = [];
-    for (let i = 0; i < out.length; i += 85) {
-      if (out[i + 4] < conf) continue;
-      const s = out[i + 4] * out[i + 5]; if (s < conf) continue;
-      const x = (out[i] - dx) / scale, y = (out[i + 1] - dy) / scale, w = out[i + 2] / scale / 2, h = out[i + 3] / scale / 2;
+    each(out, dims, (cx, cy, bw, bh, s) => {
+      if (s < conf) return;
+      const x = (cx - dx) / scale, y = (cy - dy) / scale, w = bw / scale / 2, h = bh / scale / 2;
       c.push([x - w, y - h, x + w, y + h, s]);
-    }
+    });
+    if (dims && dims[2] === 6) return c;      // YOLO26 needs no non-maximum suppression
     c.sort((p, q) => q[4] - p[4]);
     const keep = [];
     for (const b of c) if (keep.every(k => iou(k, b) < thr)) keep.push(b);
@@ -91,6 +99,6 @@
     return s[i] + (s[Math.min(i + 1, s.length - 1)] - s[i]) * (p - i);
   }
 
-  const Core = { Scorer, Tracker, persons, iou, quantile };
+  const Core = { Scorer, Tracker, persons, bestScore, iou, quantile };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core; else root.Core = Core;
 })(this);
